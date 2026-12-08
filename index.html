@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>抖音图片提取器</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--muted:#9aa7bd;--line:#29344c;--accent:#8b9cff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111a31,#090d18 60%);color:#f5f7ff;font:16px system-ui,-apple-system,"PingFang SC",sans-serif}
+main{max-width:760px;margin:auto;padding:28px 18px 50px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#ff4d83,#786bff);display:grid;place-items:center;font-size:23px}
+h1{font-size:23px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.panel{background:#151d31eF;border:1px solid var(--line);border-radius:20px;padding:18px;margin:15px 0;box-shadow:0 12px 35px #0003}
+label{display:block;font-weight:650;margin-bottom:10px}.hint{color:var(--muted);font-size:13px;line-height:1.6}
+textarea{width:100%;min-height:96px;resize:vertical;border-radius:13px;border:1px solid #35415c;background:#0d1425;color:white;padding:13px;font:14px inherit;outline:none}
+textarea:focus{border-color:var(--accent)}button,.filebtn{border:0;border-radius:13px;padding:13px 16px;font-weight:700;font-size:15px;cursor:pointer}
+.primary{background:#8795ff;color:#10152b;width:100%;margin-top:11px}.secondary{background:#27334c;color:#f4f6ff}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.filebtn{display:inline-flex;background:#27334c;color:white}
+input[type=file]{display:none}.status{margin-top:12px;padding:11px 12px;border-radius:12px;background:#0d1425;color:#c5d0e4;font-size:13px;line-height:1.55}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:15px}
+.tile{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:#0b1020;aspect-ratio:1/1}
+.tile img{width:100%;height:100%;object-fit:cover}.tile input{position:absolute;top:8px;left:8px;width:21px;height:21px;accent-color:#8795ff}
+.tile .num{position:absolute;bottom:6px;right:7px;background:#0009;border-radius:7px;padding:3px 6px;font-size:11px}
+.empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed #35415c;border-radius:14px;margin-top:14px}
+.small{font-size:12px;color:var(--muted);line-height:1.6}.foot{margin-top:20px;text-align:center;color:#71809a;font-size:12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+ <div class="brand"><div class="logo">图</div><div><h1>抖音图片提取器</h1><div class="sub">手机端图片整理与原文件保存</div></div></div>
+ <section class="panel">
+  <label for="share">① 粘贴抖音分享链接</label>
+  <textarea id="share" placeholder="复制抖音分享内容后，粘贴到这里……"></textarea>
+  <button class="primary" id="parse">识别分享内容</button>
+  <div class="status" id="status">粘贴分享链接后点击识别。网页会检查链接格式；自动读取作品图片还需要服务端支持，并受抖音访问权限限制。</div>
+  <div class="actions"><button class="secondary" id="open">打开抖音链接</button><button class="secondary" id="copy">复制链接</button></div>
+ </section>
+ <section class="panel">
+  <div class="toolbar"><div><label style="margin:0">② 导入你有权使用的图片</label><div class="hint">可从手机相册或文件中选择多张图片</div></div><label class="filebtn" for="files">选择图片</label><input id="files" type="file" accept="image/*" multiple></div>
+  <div id="gallery" class="empty">还没有图片。你可以先导入手机中的图片进行预览和保存。</div>
+  <div class="actions"><button class="secondary" id="all">全选</button><button class="primary" style="width:auto;flex:1;margin:0" id="save">保存勾选图片</button></div>
+  <div class="small" style="margin-top:10px">保存说明：本工具不会主动缩小或重新编码导入的图片；浏览器和手机系统可能会要求确认下载或保存位置。</div>
+ </section>
+ <div class="foot">仅处理你有权访问和保存的内容；不绕过登录、作者下载设置或平台访问限制。</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let items=[];
+function extractUrl(s){const m=s.match(/https?:\/\/[^\s]+/i);return m?m[0].replace(/[，。！!）)】]+$/,''):''}
+$('parse').onclick=()=>{
+ const raw=$('share').value.trim(),url=extractUrl(raw);
+ if(!raw){$('status').textContent='请先粘贴抖音分享内容。';return}
+ if(!url){$('status').textContent='没有识别到网址。请复制完整的抖音分享文本再试一次。';return}
+ try{const u=new URL(url);if(!/(^|\.)douyin\.com$/i.test(u.hostname)){ $('status').textContent='识别到网址，但它不是抖音域名。请检查分享内容。';return}}
+ catch(e){$('status').textContent='网址格式不正确，请重新粘贴。';return}
+ $('status').textContent='已识别抖音链接：'+url+'。当前网页原型尚未连接获授权的作品解析服务，因此不能直接提取作品图片。你可以打开作品，使用抖音允许的保存/分享方式，或导入你有权保存的图片。';
+};
+$('open').onclick=()=>{const u=extractUrl($('share').value);if(u){try{const x=new URL(u);if(/(^|\.)douyin\.com$/i.test(x.hostname))window.open(x.href,'_blank','noopener')}catch(e){}}};
+$('copy').onclick=async()=>{const u=extractUrl($('share').value);if(!u){$('status').textContent='还没有可复制的链接。';return}try{await navigator.clipboard.writeText(u);$('status').textContent='链接已复制。'}catch(e){$('status').textContent='浏览器未允许自动复制，请长按链接文本复制。'}};
+function render(){
+ const g=$('gallery');g.innerHTML='';
+ if(!items.length){g.className='empty';g.textContent='还没有图片。你可以先导入手机中的图片进行预览和保存。';return}
+ g.className='grid';
+ items.forEach((it,i)=>{const d=document.createElement('div');d.className='tile';const img=document.createElement('img');img.src=it.url;img.alt=it.file.name;const cb=document.createElement('input');cb.type='checkbox';cb.checked=it.checked;cb.setAttribute('aria-label','选择'+it.file.name);cb.onchange=()=>it.checked=cb.checked;const n=document.createElement('span');n.className='num';n.textContent=(i+1)+' · '+(it.file.size/1024).toFixed(0)+'KB';d.append(img,cb,n);d.onclick=e=>{if(e.target!==cb){window.open(it.url,'_blank')}};g.append(d)});
+}
+$('files').onchange=e=>{
+ for(const f of [...e.target.files]){if(f.type.startsWith('image/'))items.push({file:f,url:URL.createObjectURL(f),checked:true})}
+ render();$('status').textContent='已导入 '+items.length+' 张图片。图片以原文件形式保留在当前页面中。';e.target.value='';
+};
+$('all').onclick=()=>{const v=items.some(x=>!x.checked);items.forEach(x=>x.checked=v);render()};
+$('save').onclick=()=>{
+ const chosen=items.filter(x=>x.checked);if(!chosen.length){$('status').textContent='请先勾选要保存的图片。';return}
+ chosen.forEach((it,i)=>{const a=document.createElement('a');a.href=it.url;a.download=it.file.name||('douyin-image-'+(i+1));document.body.appendChild(a);a.click();a.remove()});
+ $('status').textContent='已发起 '+chosen.length+' 张图片的保存。若手机浏览器提示确认，请允许保存。';
+};
+</script>
+</body></html>
